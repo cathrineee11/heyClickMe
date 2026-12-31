@@ -406,13 +406,6 @@
       >
         Happy New Year<br class="hidden sm:block" /> Everyone!
       </h1>
-
-      <p
-        class="font-serif-display italic text-xl sm:text-2xl md:text-3xl max-w-xl mx-auto"
-        style="color: var(--accent-champagne);"
-      >
-        Here’s to another year of us, our laughs, and everything still ahead.
-      </p>
     </div>
 
     <!-- Clean Minimal Bottom Controls: Countdown + Skip Pill (no bars or horizontal lines) -->
@@ -803,12 +796,21 @@
     document.addEventListener(
       'pointerdown',
       () => {
-        if (!soundEnabled) {
+        if (!soundEnabled || (audioCtx && audioCtx.state === 'suspended')) {
           setSoundState(true);
         }
       },
       { once: true }
     );
+
+    // Attempt to automatically enable sound as soon as the link is opened
+    function tryAutoEnableSound() {
+      setSoundState(true);
+      if (audioCtx && audioCtx.state === 'suspended') {
+        // Browser blocked autoplay until user gesture — keep the gentle prompt visible
+        if (enableSoundBanner) enableSoundBanner.classList.remove('hidden');
+      }
+    }
 
     /* Warm Red, Gold, Champagne, Rose, and White Color Palette */
     const FIREWORK_PALETTES = [
@@ -1021,8 +1023,8 @@
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.fillStyle = mode === 'fireworks'
-        ? 'rgba(26, 3, 9, 0.22)'
-        : 'rgba(26, 3, 9, 0.32)';
+        ? 'rgba(26, 3, 9, 0.16)'
+        : 'rgba(26, 3, 9, 0.28)';
       ctx.fillRect(0, 0, width, height);
 
       if (mode === 'fireworks') {
@@ -1147,6 +1149,7 @@
 
     // Kick off on load
     window.onload = function () {
+      tryAutoEnableSound();
       // Immediate welcoming volley
       rockets.push(new Rocket());
       setTimeout(() => rockets.push(new Rocket()), 320);
